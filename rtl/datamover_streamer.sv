@@ -62,7 +62,7 @@ module datamover_streamer #(
     .IW  ( IW ),
     .EW  ( EW ),
     .EHW ( EHW)
-  ) virt_tcdm [1:0] (
+  ) virt_tcdm [0:1] (
     .clk ( clk_i )
   );
 
@@ -99,7 +99,8 @@ module datamover_streamer #(
   // expose a 32-bit larger HCI TCDM interface.
   hci_core_source #(
     .`HCI_SIZE_PARAM(tcdm) ( `HCI_SIZE_PARAM(tcdm) ),
-    .MISALIGNED_ACCESSES(MISALIGNED_ACCESSES)
+    .MISALIGNED_ACCESSES   ( MISALIGNED_ACCESSES   ),
+    .TCDM_R_READY_SUPPORT  ( 1'b0                  )
   ) i_source (
     .clk_i       ( clk_i                         ),
     .rst_ni      ( rst_ni                        ),
@@ -175,7 +176,7 @@ module datamover_streamer #(
         .clk_i   ( clk_i          ),
         .rst_ni  ( rst_ni         ),
         .clear_i ( clear_i        ),
-        .in      ( virt_tcdm[1:0] ),
+        .in      ( virt_tcdm      ),
         .out     ( tcdm_prefilter )
       );
       assign tcdm_fifo_flags.empty = 1'b1;

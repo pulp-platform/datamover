@@ -23,7 +23,7 @@ module datamover_top #(
   parameter int unsigned ID        = 10,
   parameter int unsigned BW        = 288,
   parameter int unsigned N_CORES   = 8,
-  parameter int unsigned N_CONTEXT = 2,
+  parameter int unsigned N_CONTEXT = 4,
   parameter int unsigned MISALIGNED_ACCESSES = 0,
   parameter hci_size_parameter_t `HCI_SIZE_PARAM(tcdm) = '0
 ) (
@@ -55,7 +55,7 @@ module datamover_top #(
   flags_streamer_t streamer_flags;
 
   // Bit field to control the engine.
-  ctrl_engine_t engine_ctrl;
+  ctrl_engine_t engine_ctrl_d, engine_ctrl_q;
 
   // These are the bit fields used to propagate flags from/to the peripheral
   // interconnect slave interface.
@@ -111,21 +111,21 @@ module datamover_top #(
     .test_mode_i( test_mode_i    ),
     .enable_i   ( 1'b1           ),
     .clear_i    ( clear          ),
-    .ctrl_i     ( engine_ctrl    ),
+    .ctrl_i     ( engine_ctrl_q  ),
     .data_in    ( data_in        ),
     .data_out   ( data_out       )
   );
   
   // The slave module exposes a peripheral interconnect HWPE-Periph plug;
-  // in the default configuration, it provides 2 contexts with 13 registers
+  // in the default configuration, it provides 4 contexts with 11 registers
   // each, which are exposed into `reg_file.hwpe_params`
   hwpe_ctrl_slave #(
-    .REGFILE_SCM    ( 0  ),
-    .N_CORES        ( 8  ),
-    .N_CONTEXT      ( 4  ),
-    .N_IO_REGS      ( 11 ),
-    .N_GENERIC_REGS ( 8  ),
-    .ID_WIDTH       ( ID )
+    .REGFILE_SCM    ( 0         ),
+    .N_CORES        ( N_CORES   ),
+    .N_CONTEXT      ( N_CONTEXT ),
+    .N_IO_REGS      ( 11        ),
+    .N_GENERIC_REGS ( 8         ),
+    .ID_WIDTH       ( ID        )
   ) i_slave (
     .clk_i   ( clk_i       ),
     .rst_ni  ( rst_ni      ),
@@ -209,24 +209,34 @@ module datamover_top #(
   // Binding of engine configuration
   always_comb
   begin
-    engine_ctrl = '0;
-    engine_ctrl.transp_mode = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b000 ? TRANSP_NONE :
-                              reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b001 ? TRANSP_8B :
-                              reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b010 ? TRANSP_16B : TRANSP_32B;
-    engine_ctrl.transp_stride = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b000 ? 1 :
-                                reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b001 ? 1 :
-                                reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b010 ? 2 : 4;
+    engine_ctrl_d = '0;
+    engine_ctrl_d.transp_mode = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b000 ? TRANSP_NONE :
+                                reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b001 ? TRANSP_8B :
+                                reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b010 ? TRANSP_16B : TRANSP_32B;
+    engine_ctrl_d.transp_stride = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b000 ? 1 :
+                                  reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b001 ? 1 :
+                                  reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][2:0] == 3'b010 ? 2 : 4;
     if(reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][31:16] == '0) begin // no leftover
-      engine_ctrl.transp_len = BW_ALIGNED/8;
+      engine_ctrl_d.transp_len = BW_ALIGNED/8;
     end
     else begin // in case of leftover, use the reg content as length
-      engine_ctrl.transp_len = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][31:16];
+      engine_ctrl_d.transp_len = reg_file.hwpe_params[DATAMOVER_REG_TRANSP_MODE >> 2][31:16];
     end
+  end
+
+  always_ff @(posedge clk_i or negedge rst_ni)
+  begin
+    if(~rst_ni)
+      engine_ctrl_q <= '0;
+    else if(clear)
+      engine_ctrl_q <= '0;
+    else
+      engine_ctrl_q <= engine_ctrl_d;
   end
 
   // Bind the output event, which is propagated to the event unit and used
   // to implement HWPE datamover barriers.
-  assign evt_o = slave_flags.evt[7:0];
+  assign evt_o = slave_flags.evt[N_CORES-1:0];
 
 
   localparam int unsigned DEBUG_DW  = `HCI_SIZE_GET_DW(tcdm);

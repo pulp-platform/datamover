@@ -4,9 +4,9 @@ package:
     - "Francesco Conti <f.conti@unibo.it>"
 
 dependencies:
-  hwpe-stream: { git: "https://github.com/pulp-platform/hwpe-stream.git", version: 1.6 }
-  hci:         { git: "https://github.com/pulp-platform/hci.git", version: 2.1.1 }
-  hwpe-ctrl:   { git: "https://github.com/pulp-platform/hwpe-ctrl.git", version: 2.0 }
+  hwpe-stream: { git: "https://github.com/pulp-platform/hwpe-stream.git", rev: 1d3ef2ae64acceb811fb84e1499eb61bc952056f }
+  hci:         { git: "https://github.com/pulp-platform/hci.git", rev: f0cf413366fec3b0ad267a9a8f15361f0c859dba }
+  hwpe-ctrl:   { git: "https://github.com/pulp-platform/hwpe-ctrl.git", version: 3.1.1 }
 
 
 sources:

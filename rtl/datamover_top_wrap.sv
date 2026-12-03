@@ -13,12 +13,6 @@ module datamover_top_wrap
   import hwpe_ctrl_package::*;
   import hci_package::*;
 #(
-`ifndef SYNTHESIS
-  parameter bit WAIVE_RQ3_ASSERT  = 1'b0,
-  parameter bit WAIVE_RQ4_ASSERT  = 1'b0,
-  parameter bit WAIVE_RSP3_ASSERT = 1'b0,
-  parameter bit WAIVE_RSP5_ASSERT = 1'b0,
-`endif
   parameter N_CORES = 2,
   parameter MP  = 4,
   parameter ID  = 10
@@ -63,12 +57,6 @@ module datamover_top_wrap
     EHW: DEFAULT_EHW
   };
   hci_core_intf #(
-`ifndef SYNTHESIS
-    .WAIVE_RQ3_ASSERT  ( WAIVE_RQ3_ASSERT  ),
-    .WAIVE_RQ4_ASSERT  ( WAIVE_RQ4_ASSERT  ),
-    .WAIVE_RSP3_ASSERT ( WAIVE_RSP3_ASSERT ),
-    .WAIVE_RSP5_ASSERT ( WAIVE_RSP5_ASSERT ),
-`endif
     .DW  ( BW          ),
     .AW  ( DEFAULT_AW  ),
     .BW  ( 32          ),
@@ -98,6 +86,12 @@ module datamover_top_wrap
       assign tcdm.gnt      = &(tcdm_gnt);
       assign tcdm.r_data   = { >> {tcdm_r_data}};
       assign tcdm.r_valid  = &(tcdm_r_valid);
+      assign tcdm.r_user   = '0;
+      assign tcdm.r_id     = '0;
+      assign tcdm.r_opc    = 1'b0;
+      assign tcdm.r_ecc    = '0;
+      assign tcdm.egnt     = '0;
+      assign tcdm.r_evalid = '0;
   endgenerate
 
   always_comb
