@@ -225,6 +225,44 @@ module datamover_ctrl
   assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d3_stride  = job_dep_regs.out_stride3.stride.value;
   assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d4_stride  = job_dep_regs.out_stride4.stride.value;
 
+  // Addressgen v4 extensions, unused: the streamer keeps their hci_core_source/sink parameters at 0.
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d0_stride_last  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d0_last_1h      = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d0_len_last     = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d0_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d1_stride_last  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d1_last_1h      = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d1_len_last     = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d1_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d2_stride_last  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d2_last_1h      = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d2_len_last     = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d2_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d3_stride_last  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d3_last_1h      = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d3_len_last     = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.d3_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.alternate_1h    = '0;
+  assign ctrl_streamer_o.data_in_source_ctrl.addressgen_ctrl.alt_skip_1h     = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d0_stride_last  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d0_last_1h      = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d0_len_last     = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d0_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d1_stride_last  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d1_last_1h      = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d1_len_last     = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d1_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d2_stride_last  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d2_last_1h      = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d2_len_last     = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d2_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d3_stride_last  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d3_last_1h      = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d3_len_last     = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.d3_len_last_1h  = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.alternate_1h    = '0;
+  assign ctrl_streamer_o.data_out_sink_ctrl.addressgen_ctrl.alt_skip_1h     = '0;
+
   // ----------------------------------------------------------------------
   // Engine configuration from the typed job-dependent registers
   // ----------------------------------------------------------------------
