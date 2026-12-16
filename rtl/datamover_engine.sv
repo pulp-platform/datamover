@@ -82,8 +82,10 @@ module datamover_engine
   logic                                   y_elem_wrap;
   logic [TILE_CNT_WIDTH-1:0]              y_tiles, n_tiles, n_tile_cnt_d, n_tile_cnt_q;
   logic [NB_ELEM_LOG2:0]                  leftover_rows, leftover_cols;
+  logic [TENSOR_SIZE_WIDTH+1:0]           tp_rows;
   logic                                   last_y_tile, last_n_tile;
-  logic [TILE_CNT_WIDTH-1:0]              tile_y_q, tile_y_d, tile_n_q, tile_n_d;
+  logic [TILE_CNT_WIDTH+1:0]              tile_y_q, tile_y_d;
+  logic [TILE_CNT_WIDTH-1:0]              tile_n_q, tile_n_d;
   logic [NB_ELEM_LOG2:0]                  write_len, read_len, phase_len;
   logic                                   tile_complete, transpose_done, tp_last_y, tp_last_n;
 
@@ -186,9 +188,10 @@ module datamover_engine
   assign last_n_tile = (n_tile_cnt_q >= n_tiles - 1);
 
   // Partial-tile transpose gating
-  assign tp_last_y     = (tile_y_q == y_tiles - 1);
+  assign tp_rows       = ctrl_i.tensor_size_m << ctrl_i.transp_stride[2:1];
+  assign tp_last_y     = (tile_y_q == ((tp_rows + NB_ELEMENTS - 1) >> NB_ELEM_LOG2) - 1);
   assign tp_last_n     = (tile_n_q == n_tiles - 1);
-  assign write_len     = ((ctrl_i.datamover_mode == DATAMOVER_TRANSPOSE) && tp_last_y && (leftover_rows != 0)) ? leftover_rows : ctrl_i.transp_len;
+  assign write_len     = ((ctrl_i.datamover_mode == DATAMOVER_TRANSPOSE) && tp_last_y && ((tp_rows & (NB_ELEMENTS - 1)) != 0)) ? tp_rows & (NB_ELEMENTS - 1) : ctrl_i.transp_len;
   assign read_len      = ((ctrl_i.datamover_mode == DATAMOVER_TRANSPOSE) && tp_last_n && (leftover_cols != 0)) ? leftover_cols : ctrl_i.transp_len;
   assign phase_len     = (fsm_q == WRITE) ? write_len : read_len;
   assign tile_complete = (ctrl_i.datamover_mode == DATAMOVER_TRANSPOSE) && clear_elem_matrix;

@@ -206,20 +206,20 @@ static inline __attribute__((always_inline)) void datamover_build_transpose(data
                                              uint32_t band_cols, datamover_transp_mode_t transp_mode) {
   uint32_t t = (uint32_t)transp_mode;
   uint32_t BWE = DATAMOVER_BANDWIDTH_ELEMS;
-  uint32_t m_tiles = dm_ceil_div(size_m, BWE);
+  uint32_t m_tiles = dm_ceil_div(size_m * t, BWE);
   uint32_t n_tiles = dm_ceil_div(band_cols, BWE);
   uint32_t cols_per_tile = (band_cols >= BWE) ? BWE : band_cols;
 
   cfg->in_ptr           = (uint32_t)(uintptr_t)in + col_start;
   cfg->out_ptr          = (uint32_t)(uintptr_t)out + col_start * size_m;
   cfg->tot_len          = size_m * n_tiles;
-  cfg->out_tot_len      = band_cols * m_tiles;
+  cfg->out_tot_len      = (band_cols / t) * m_tiles;
   dm_in(cfg, 0, size_n, size_m);
   dm_in(cfg, 1, BWE, n_tiles);
   dm_in(cfg, 2, 0, 0);
   dm_in(cfg, 3, 0, 0);
   dm_out(cfg, 0, size_m * t, cols_per_tile / t);
-  dm_out(cfg, 1, BWE, m_tiles * t);
+  dm_out(cfg, 1, BWE, m_tiles);
   dm_out(cfg, 2, size_m * BWE, 0);
   dm_out(cfg, 3, 0, 0);
   dm_out(cfg, 4, 0, 0);
